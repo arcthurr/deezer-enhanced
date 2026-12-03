@@ -231,7 +231,7 @@ BD.skins = {
    * A higher level shows more of what is behind (the page, or the desktop when the
    * app window is transparent).
    */
-  GLASS_LEVELS: { soft: [82, 14, 88], medium: [64, 22, 72], strong: [46, 32, 54] },
+  GLASS_LEVELS: { soft: [82, 8, 88], medium: [64, 12, 72], strong: [46, 18, 54] },
 
   applyGlass() {
     const html = document.documentElement;

@@ -463,6 +463,7 @@ BD.feature({
     const s = this.state;
     if (!s) return;
     cancelAnimationFrame(s.frame);
+    clearTimeout(s.frame);
     s.root.setAttribute("data-closing", "true");
     document.documentElement.removeAttribute("data-bd-np");
     setTimeout(() => s.root.remove(), 220);
@@ -586,12 +587,21 @@ BD.feature({
     const playing = this.position();
     const t = s.drag ?? playing;
     const duration = s.track?.duration || Number(BD.anchors.progressInput()?.max) || 0;
-    s.elapsed.textContent = this.fmt(t);
+    const sec = Math.round(t);
+    if (sec !== s.lastSec || duration !== s.lastDur) {
+      s.lastSec = sec;
+      s.lastDur = duration;
+      s.elapsed.textContent = this.fmt(t);
+      s.bar.setAttribute("aria-valuemax", String(Math.round(duration)));
+      s.bar.setAttribute("aria-valuenow", String(sec));
+      s.bar.setAttribute("aria-valuetext", `${this.fmt(t)} / ${this.fmt(duration)}`);
+    }
     const pct = duration ? Math.min(100, (t / duration) * 100) : 0;
-    s.bar.style.setProperty("--pos", `${pct}%`);
-    s.bar.setAttribute("aria-valuemax", String(Math.round(duration)));
-    s.bar.setAttribute("aria-valuenow", String(Math.round(t)));
-    s.bar.setAttribute("aria-valuetext", `${this.fmt(t)} / ${this.fmt(duration)}`);
+    const pctText = `${pct.toFixed(2)}%`;
+    if (pctText !== s.lastPct) {
+      s.lastPct = pctText;
+      s.bar.style.setProperty("--pos", pctText);
+    }
     if (s.lyricsBox.dataset.kind === "synced" && s.lines.length) {
       let i = -1;
       for (let k = 0; k < s.lines.length; k++) {
@@ -614,6 +624,7 @@ BD.feature({
         else current.style.setProperty("--p", this.lineProgress(i, playing).toFixed(3));
       }
     }
-    s.frame = requestAnimationFrame(() => this.loop());
+    // Nothing to animate while the window is hidden: poll slowly instead of every frame.
+    s.frame = document.hidden ? setTimeout(() => this.loop(), 500) : requestAnimationFrame(() => this.loop());
   }
 });

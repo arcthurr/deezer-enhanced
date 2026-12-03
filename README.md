@@ -45,6 +45,12 @@ npm start
 Builds the app and installs it to `~/.local/share/deezer-enhanced` with a **Deezer Enhanced** launcher entry and icon, and registers the `deezer://` link used for login. Run it again to update: a running or older install is stopped and replaced, and your login and settings in `~/.config/deezer-enhanced` are kept.
 
 ```
+./update.sh
+```
+
+Pulls the latest version, refreshes dependencies if they changed and reinstalls (`--no-pull` only rebuilds what you have).
+
+```
 ./uninstall.sh
 ```
 

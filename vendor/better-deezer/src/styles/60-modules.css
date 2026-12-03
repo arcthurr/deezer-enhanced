@@ -58,8 +58,9 @@ html[data-bd="on"] .bd-np-btn svg {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(90px) saturate(1.4);
-  transform: scale(1.1);
+  /* Blur a small image and scale it up: same look, a fraction of the GPU cost. */
+  filter: blur(24px);
+  transform: scale(1.1) translateZ(0);
 }
 
 html[data-bd-theme="light"] .bd-np-bg {

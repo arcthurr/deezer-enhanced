@@ -94,9 +94,22 @@
       if (started.has(f.id) && BD.isEnabled(f.id)) safe(f, "update");
     });
   };
+  // Deezer mutates the DOM all the time (progress, hovers, lists). Coalesce the bursts:
+  // at most one pass per MIN_GAP ms, and none while the window is hidden.
+  const MIN_GAP = 120;
+  let last = 0;
+  let timer = 0;
   const schedule = () => {
-    if (!frame) frame = requestAnimationFrame(run);
+    if (frame || timer) return;
+    const wait = Math.max(0, last + MIN_GAP - performance.now());
+    timer = setTimeout(() => {
+      timer = 0;
+      if (document.hidden) return;
+      last = performance.now();
+      frame = requestAnimationFrame(run);
+    }, wait);
   };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) schedule(); });
   BD.schedule = schedule;
 
   BD.on("settings", (key, value) => {

@@ -225,7 +225,6 @@ html[data-bd="on"] [data-bd="notifications"] .action-item-tempo-btn {
   background: rgba(11, 10, 12, 0.62) !important;
   color: #f4f2f6 !important;
   box-shadow: none !important;
-  backdrop-filter: blur(6px);
   opacity: 0;
   transform: scale(0.92);
   transition: opacity var(--bd-t-fast) var(--bd-ease), transform var(--bd-t-fast) var(--bd-ease), background-color var(--bd-t-fast) var(--bd-ease) !important;

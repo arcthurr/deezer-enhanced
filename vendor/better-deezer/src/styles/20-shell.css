@@ -180,9 +180,7 @@ html[data-bd="on"] [data-bd="topbar"]::before {
   inset: 0 0 -72px -64px;
   z-index: -1;
   pointer-events: none;
-  background: color-mix(in srgb, var(--bd-bg) 78%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bd-bg) 88%, transparent);
   /* Long fade down, and in from the left so there is no edge against the sidebar. */
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 28%, transparent 100%), linear-gradient(to right, transparent 0, #000 72px);
   mask-image: linear-gradient(to bottom, #000 0, #000 28%, transparent 100%), linear-gradient(to right, transparent 0, #000 72px);
@@ -582,14 +580,14 @@ html[data-bd="on"][data-bd-glass="true"] :is(.naboo, [data-bd="page"], #page_con
 html[data-bd="on"][data-bd-glass="true"] :is([data-bd="dock"], [data-bd="rail"], [data-bd="signup-banner"], [data-bd="modal"], [data-bd="popover"], [data-bd="search-popover"], [data-bd="account-menu"], [data-bd="context-menu"], [data-bd="notifications"], [data-bd="menu"]),
 html[data-bd-glass="true"] :is(.bd-settings-panel, .bd-welcome, .bd-app-toast) {
   background: var(--bd-surface-1) !important;
-  -webkit-backdrop-filter: blur(var(--bd-glass-blur, 22px)) saturate(1.5);
-  backdrop-filter: blur(var(--bd-glass-blur, 22px)) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--bd-glass-blur, 22px));
+  backdrop-filter: blur(var(--bd-glass-blur, 22px));
 }
 
 html[data-bd="on"][data-bd-glass="true"] [data-bd="topbar"]::before {
   background: var(--bd-surface-1);
-  -webkit-backdrop-filter: blur(var(--bd-glass-blur, 22px)) saturate(1.5);
-  backdrop-filter: blur(var(--bd-glass-blur, 22px)) saturate(1.5);
+  -webkit-backdrop-filter: blur(var(--bd-glass-blur, 22px));
+  backdrop-filter: blur(var(--bd-glass-blur, 22px));
 }
 
 html[data-bd="on"][data-bd-glass="true"] [data-bd="rail"] [data-bd-role="rail-sticky"] {
