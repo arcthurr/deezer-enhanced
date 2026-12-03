@@ -89,18 +89,6 @@ html[data-bd="on"] [role="button"] {
     transform var(--bd-t-fast) var(--bd-ease);
 }
 
-/* Page changes cross-fade when the browser supports it */
-@supports (view-transition-name: none) {
-  html[data-bd="on"] [data-bd="page"] {
-    view-transition-name: bd-page;
-  }
-  ::view-transition-old(bd-page),
-  ::view-transition-new(bd-page) {
-    animation-duration: var(--bd-t-base);
-    animation-timing-function: var(--bd-ease);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   html[data-bd="on"] *,
   html[data-bd="on"] *::before,

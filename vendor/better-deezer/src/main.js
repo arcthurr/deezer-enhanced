@@ -88,20 +88,24 @@
   BD.features.filter((f) => BD.isEnabled(f.id)).forEach(start);
 
   let frame = 0;
+  // Adaptive pacing: the slower a pass is on this machine/page, the longer we wait
+  // before the next one, so a heavy page can never starve scrolling and playback.
+  let gap = 150;
   const run = () => {
     frame = 0;
+    const t0 = performance.now();
     BD.features.forEach((f) => {
       if (started.has(f.id) && BD.isEnabled(f.id)) safe(f, "update");
     });
+    gap = Math.min(1000, Math.max(150, (performance.now() - t0) * 8));
   };
   // Deezer mutates the DOM all the time (progress, hovers, lists). Coalesce the bursts:
-  // at most one pass per MIN_GAP ms, and none while the window is hidden.
-  const MIN_GAP = 120;
+  // at most one pass per `gap` ms, and none while the window is hidden.
   let last = 0;
   let timer = 0;
   const schedule = () => {
     if (frame || timer) return;
-    const wait = Math.max(0, last + MIN_GAP - performance.now());
+    const wait = Math.max(0, last + gap - performance.now());
     timer = setTimeout(() => {
       timer = 0;
       if (document.hidden) return;
@@ -127,7 +131,14 @@
 
   // Deezer sometimes only swaps an attribute (like on/off = data-testid): watch those too.
   // Our own marks are data-bd* attributes, not in this list, so they never re-trigger.
-  new MutationObserver(schedule).observe(html, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-testid", "aria-label", "aria-pressed"] });
+  // Our own UI (now playing, settings, toasts) never needs a re-scan of the page.
+  const isOurs = (n) => {
+    const el = n.nodeType === 1 ? n : n.parentElement;
+    return Boolean(el && el.closest("#bd-np, [class^='bd-'], [id^='bd-']"));
+  };
+  new MutationObserver((records) => {
+    for (const r of records) if (!isOurs(r.target)) return schedule();
+  }).observe(html, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-testid", "aria-label", "aria-pressed"] });
   addEventListener("resize", schedule);
   addEventListener("popstate", schedule);
   run();

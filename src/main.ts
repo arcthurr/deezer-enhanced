@@ -83,11 +83,9 @@ if (!gotTheLock) {
     'disable-features',
     'AudioServiceOutOfProcess,MediaSessionService,CalculateNativeWinOcclusion'
   );
-  // Smoother rendering: rasterize on the GPU and avoid extra copies. The GPU
+  // Smoother rendering: rasterize on the GPU. The GPU
   // fallback below still turns everything off if the driver misbehaves.
   app.commandLine.appendSwitch('enable-gpu-rasterization');
-  app.commandLine.appendSwitch('enable-zero-copy');
-  app.commandLine.appendSwitch('enable-features', 'CanvasOopRasterization');
 
   // If the GPU process keeps crashing (black screen), relaunch once without GPU.
   const GPU_FALLBACK_FLAG = '--disable-gpu-fallback';
