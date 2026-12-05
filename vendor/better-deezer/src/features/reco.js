@@ -660,10 +660,6 @@ BD.recoUI.settingsSections = function (ui) {
   ];
 };
 
-// Local patch (deezer-enhanced): off by default, its home banner and mix cards
-// do not fit the desktop layout yet. Turn it on in Settings › Modules.
-BD.defaultOff.add("reco-mix");
-
 BD.feature({
   id: "reco-mix",
   module: true,
