@@ -35,7 +35,9 @@ BD.optionalAnchors = new Set([
   "trackGrid",
   "homeSections",
   "switchTracks",
-  "signupBanner" // logged-out visitors only
+  "signupBanner", // logged-out visitors only
+  "artistActions", // artist pages only
+  "openContextMenus"
 ]);
 
 /** False for Better Deezer's own UI (#bd-settings, #bd-welcome, #bd-np...): never restyle it as Deezer's. */
@@ -134,6 +136,9 @@ BD.anchors = {
     return rail ? rail.getBoundingClientRect().width <= 120 : false;
   },
 
+  /** The player bar's Next button. */
+  nextButton: () => BD.q('#page_player [data-testid="next_track_button"]') || BD.q('[data-testid="next_track_button"]'),
+
   /** play_button_play | play_button_pause | play_button_stop. */
   playButton: () =>
     BD.q('#page_player [data-testid^="play_button_"]') ||
@@ -221,6 +226,42 @@ BD.anchors = {
       (el) => BD.isDeezers(el) && !el.closest('[data-testid="volume_menu"], [data-bd="volume-native"]') && !el.querySelector('[data-testid^="volume_menu"]')
     ),
   contextMenus: () => BD.qa('[data-testid="context-menu-content"]'),
+  /**
+   * Context menus with entries. Deezer keeps every menu mounted and empty until its
+   * "⋯" is clicked; the entries render while the popover is still fading in
+   * (visibility: hidden), so visibility is not a test.
+   */
+  openContextMenus: () => BD.anchors.contextMenus().filter((m) => m.querySelector("ul > li > button")),
+  /** The list of entries in a context menu (the first <ul> of buttons). */
+  contextMenuList: (menu) => (menu ? [...menu.querySelectorAll("ul")].find((ul) => ul.querySelector(":scope > li > button")) || null : null),
+  /** The button that opened a menu (aria-controls = the menu's id), e.g. a track row's "⋯". */
+  contextMenuTrigger: (menu) => (menu?.id ? BD.q(`[aria-controls="${CSS.escape(menu.id)}"]`) : null),
+  /** The track row (role=row) a context menu belongs to, if any. */
+  contextMenuRow: (menu) => BD.anchors.contextMenuTrigger(menu)?.closest('[role="row"]') || null,
+  /**
+   * The album / playlist / artist a card's menu is about (home carousels, search
+   * results): the nearest ancestor of the "⋯" button holding exactly one kind of
+   * link to /album/, /playlist/ or /artist/. { type, id } or null.
+   */
+  contextMenuItem: (menu) => {
+    let el = BD.anchors.contextMenuTrigger(menu);
+    for (let depth = 0; el && depth < 7; depth++, el = el.parentElement) {
+      const links = BD.qa('a[href*="/album/"], a[href*="/playlist/"], a[href*="/artist/"]', el);
+      if (!links.length) continue;
+      const ids = new Set(links.map((a) => (a.getAttribute("href") || "").match(/\/(album|playlist|artist)\/(\d+)/)?.slice(1).join(":")).filter(Boolean));
+      const main = [...ids].find((x) => !x.startsWith("artist")) || [...ids][0];
+      if (ids.size > 3 || !main) return null; // a whole carousel, not one card
+      const [type, id] = main.split(":");
+      return { type, id };
+    }
+    return null;
+  },
+  /** Title of a track row ("1. Title" on artist pages: the number is stripped by the caller). */
+  rowTitle: (row) => BD.q('[data-testid="title"]', row || document)?.textContent.trim() || "",
+  /** Artist links of a track row. */
+  rowArtists: (row) => (row ? BD.qa('a[href*="/artist/"]', row) : []),
+  /** Artist page action group (Mix, Add, ⋯): data-testid artist-play-button lives in it. */
+  artistActions: () => BD.q('#page_content [data-testid="artist-play-button"]')?.closest('ul[role="group"], [role="group"]') || null,
   /** Toast cards: Chakra's toast manager lists (ids chakra-toast-manager-<position>). */
   toasts: () => BD.qa('[id^="chakra-toast-manager"] > li > *, [role="status"].chakra-toast__inner')
 };
@@ -228,7 +269,7 @@ BD.anchors = {
 /** Resolve every anchor once and record which ones work. */
 BD.checkHealth = () => {
   for (const [name, find] of Object.entries(BD.anchors)) {
-    if (name === "railCollapsed") continue;
+    if (name === "railCollapsed" || find.length > 0) continue; // helpers that take an element
     let ok = false;
     try {
       const v = find();

@@ -66,6 +66,24 @@ writeFileSync(
   JSON.stringify({ schema: 1, generated: "by scripts/build.mjs from themes/community, do not edit", themes: themes.community }, null, 2) + "\n"
 );
 
+// Translations beyond French and English (src/i18n/<code>.json, keyed by the English text).
+// A translation must keep every {placeholder} of its English key.
+const i18n = Object.fromEntries(
+  readdirSync(join(root, "src/i18n"))
+    .filter((f) => f.endsWith(".json"))
+    .sort()
+    .map((f) => {
+      const table = JSON.parse(read(`src/i18n/${f}`));
+      for (const [en, text] of Object.entries(table)) {
+        if (en === "_name") continue;
+        const need = (en.match(/\{\w+\}/g) || []).sort().join();
+        const have = (String(text).match(/\{\w+\}/g) || []).sort().join();
+        if (need !== have) throw new Error(`src/i18n/${f}: "${en}" must keep ${need || "no placeholder"}, has ${have || "none"}`);
+      }
+      return [f.replace(/\.json$/, ""), table];
+    })
+);
+
 // Vendored fonts (SIL OFL): files for the extension, base64 for the single-file payload.
 const fonts = JSON.parse(read("assets/fonts/fonts.json"));
 const fontsFor = (embed) =>
@@ -73,10 +91,11 @@ const fontsFor = (embed) =>
 
 const iife = (body, withCss, embedFonts) =>
   `/*! Better Deezer v${pkg.version} | MIT | https://github.com/Gabizoc/Better-Deezer\n` +
-  ` *  Fonts: Bricolage Grotesque, Instrument Sans (SIL Open Font License 1.1) */\n(() => {\n"use strict";\n` +
+  ` *  Fonts: ${[...new Set(fonts.map((f) => f.family))].join(", ")} (SIL Open Font License 1.1) */\n(() => {\n"use strict";\n` +
   (withCss ? `const __BD_CSS__ = ${JSON.stringify(css)};\n` : "") +
   `const __BD_FONTS__ = ${JSON.stringify(fontsFor(embedFonts))};\n` +
   `const __BD_THEMES__ = ${JSON.stringify(themes)};\n` +
+  `const __BD_I18N__ = ${JSON.stringify(i18n)};\n` +
   `${body}\n})();\n`;
 
 rmSync(join(root, "dist"), { recursive: true, force: true });
@@ -87,6 +106,16 @@ mkdirSync(ext, { recursive: true });
 cpSync(join(root, "extension"), ext, { recursive: true });
 const manifest = JSON.parse(readFileSync(join(ext, "manifest.json"), "utf8"));
 manifest.version = pkg.version;
+// Store name and summary per language (extension/_locales, read by Chrome and the Chrome Web Store).
+const locales = readdirSync(join(root, "extension/_locales"));
+if (!locales.includes(manifest.default_locale)) throw new Error(`extension/_locales/${manifest.default_locale} is missing`);
+for (const locale of locales) {
+  const messages = JSON.parse(read(`extension/_locales/${locale}/messages.json`));
+  for (const [key, max] of [["extName", 75], ["extDescription", 132]]) {
+    const text = messages[key]?.message;
+    if (!text || [...text].length > max) throw new Error(`extension/_locales/${locale}: ${key} must be 1 to ${max} characters`);
+  }
+}
 mkdirSync(join(ext, "fonts"), { recursive: true });
 for (const f of readdirSync(join(root, "assets/fonts"))) {
   if (/\.(woff2|txt)$/.test(f)) cpSync(join(root, "assets/fonts", f), join(ext, "fonts", f));

@@ -1,101 +1,53 @@
-# Chrome Web Store listing
+# Fiche Chrome Web Store
 
-Everything to copy into the [Developer Dashboard](https://chrome.google.com/webstore/devconsole) for Better Deezer. Keep it in sync with the extension.
+**En ligne :** https://chromewebstore.google.com/detail/miceabadgmpgdkfgjihkihbgeonlekbb
 
-## Package
+Tout ce qu'il faut pour remplir le [Developer Dashboard](https://chrome.google.com/webstore/devconsole). À garder en phase avec l'extension.
 
-`better-deezer-extension.zip` from the latest [release](https://github.com/Gabizoc/Better-Deezer/releases/latest), or `npm run build` then zip the contents of `dist/extension` (the `manifest.json` must be at the root of the zip). The version comes from `package.json`; each upload needs a higher version.
+## Publier une nouvelle version
 
-## Store listing tab
+1. Montez la version dans `package.json`. Chaque envoi doit avoir une version plus haute que celle en ligne.
+2. Poussez le tag `vX.Y.Z` : la release GitHub contient `better-deezer-extension.zip`. Sinon, `npm run build` puis zippez le *contenu* de `dist/extension` (`manifest.json` à la racine du zip).
+3. Dashboard › **Package** › *Upload new package*, puis **Submit for review**.
 
-**Name** (from the manifest): `Better Deezer`
+## Langues
 
-**Summary** (from the manifest, 132 characters max): Unofficial skin for the Deezer web player: themes, synced lyrics, floating player, volume wheel and more.
+La fiche existe en 8 langues, selon la [méthode de Chrome](https://developer.chrome.com/webstore/i18n) :
 
-**Category**: **Lifestyle › Entertainment** (it is a music player skin).
+| Langue du store | Nom et résumé | Description |
+| --- | --- | --- |
+| English (langue par défaut) | [`en`](../extension/_locales/en/messages.json) | [`listing/en.txt`](listing/en.txt) |
+| Français | [`fr`](../extension/_locales/fr/messages.json) | [`listing/fr.txt`](listing/fr.txt) |
+| Español | [`es`](../extension/_locales/es/messages.json) | [`listing/es.txt`](listing/es.txt) |
+| Deutsch | [`de`](../extension/_locales/de/messages.json) | [`listing/de.txt`](listing/de.txt) |
+| Italiano | [`it`](../extension/_locales/it/messages.json) | [`listing/it.txt`](listing/it.txt) |
+| Português (Brasil) | [`pt_BR`](../extension/_locales/pt_BR/messages.json) | [`listing/pt_BR.txt`](listing/pt_BR.txt) |
+| Português (Portugal) | [`pt_PT`](../extension/_locales/pt_PT/messages.json) | [`listing/pt_PT.txt`](listing/pt_PT.txt) |
+| Nederlands | [`nl`](../extension/_locales/nl/messages.json) | [`listing/nl.txt`](listing/nl.txt) |
 
-**Language**: French (add English as a second listing language).
+- **Le nom et le résumé** viennent du paquet : le manifeste pointe vers `__MSG_extName__` et `__MSG_extDescription__`, traduits dans `extension/_locales/<langue>/messages.json`. Le store les affiche tout seul dans chaque langue, rien à saisir. La build refuse un résumé de plus de 132 caractères.
+- **La description** se saisit à la main : Dashboard › **Store listing**, choisissez la langue dans le menu en haut, collez le fichier `listing/<langue>.txt` correspondant, enregistrez. À refaire pour chaque langue.
+- **La langue par défaut** est l'anglais (`default_locale: "en"`) : c'est elle que voient les pays sans traduction. Au premier envoi d'un paquet avec `_locales`, le Dashboard bascule la fiche par défaut sur l'anglais : collez `listing/en.txt` dans *English*, et l'ancienne description française dans *Français*.
+- **Ajouter une langue** : un dossier `extension/_locales/<code>` (codes [de Chrome](https://developer.chrome.com/docs/extensions/reference/api/i18n#locales), par ex. `pt_BR`), un fichier `listing/<code>.txt`, une ligne dans ce tableau. L'interface de Better Deezer se traduit à part, dans `src/i18n/`.
 
-**Description (fr)**
+## Onglet Store listing
 
-```text
-🎧 Better Deezer redessine le lecteur web de Deezer et ajoute des dizaines de petites retouches. Extension non officielle, sans lien avec Deezer.
+| Champ | Valeur |
+| --- | --- |
+| Catégorie | **Lifestyle › Entertainment** |
+| Icône | `extension/icons/icon-128.png` (source vectorielle : `store/icon.svg`) |
+| Petite tuile promo (440×280) | `store/promo/<langue>/small-440x280.png` |
+| Grande tuile promo (1400×560) | `store/promo/<langue>/marquee-1400x560.png` |
+| Site | https://github.com/Gabizoc/Better-Deezer |
+| Assistance | https://github.com/Gabizoc/Better-Deezer/issues |
 
-🎨 THÈMES
-• 🌗 6 thèmes inclus, en clair, en sombre ou selon le système
-• 🛍️ Une Marketplace de thèmes de la communauté
-• ✏️ Un éditeur avec aperçu en direct et contrôle de lisibilité
+**Captures** (1280×800, PNG sans transparence), une série par langue dans `store/screenshots/<langue>/`, à déposer dans cet ordre : vue En écoute avec paroles synchronisées, page artiste, album *Ceinture noire*, album *Subliminal* en clair, Réglages Better Deezer. Prises sur le vrai deezer.com (`/en/` ou `/fr/`), déconnecté, skin injecté et réglé dans la langue (GIMS en exemple). En réserve dans `extra/` : En écoute en clair.
 
-🎤 EN ÉCOUTE
-• 💿 Grande pochette et paroles synchronisées, mot à mot quand Deezer les a
+**Quelles images pour quelle langue** : dans Dashboard › **Store listing**, les captures et les tuiles se changent par langue, comme la description. `en` sert pour l'anglais et pour toutes les langues sans série dédiée (es, de, it, pt_BR, pt_PT, nl) ; `fr` pour le français.
 
-🪟 MISE EN PAGE
-• 🔍 Recherche centrée (Ctrl K), barre latérale et lecteur flottants
-• 🖼️ En-têtes d'album et d'artiste teintés par la pochette
-• 💬 Menus, notifications et fenêtres restylés
+**Cover GitHub** (1280×640, en anglais comme le README) : `store/social-preview.png`, à envoyer dans Settings › General › Social preview.
 
-🎛️ CONFORT
-• 🔊 Volume : un clic déplie un curseur, la molette règle (5 %, 1 % avec Maj)
-• ⏩ Molette sur la pochette du lecteur pour avancer de 5 s
-• 🏠 Accueil : sections à masquer, ordre au choix, liste « Ne plus me recommander »
-• 😴 Minuteur de sommeil, mode compact, masquage des bannières promotionnelles
-
-⚙️ Tout se règle dans les Réglages Better Deezer (Ctrl ,).
-
-🔒 Vie privée : pas de compte, pas de statistiques, pas de serveur. Vos réglages restent dans votre navigateur.
-
-💜 Code source (licence MIT) : https://github.com/Gabizoc/Better-Deezer
-💻 Existe aussi pour l'application Windows de Deezer.
-
-Deezer est une marque de Deezer SA. Better Deezer n'est ni affilié à Deezer, ni approuvé par Deezer.
-```
-
-**Description (en)**
-
-```text
-Better Deezer redesigns the Deezer web player and adds dozens of small improvements. Unofficial extension, not affiliated with Deezer.
-
-THEMES
-• 6 built-in themes, light, dark or following the system
-• A Marketplace of community themes
-• An editor with live preview and a readability check
-
-NOW PLAYING
-• Large cover and synced lyrics, word by word when Deezer has them
-
-LAYOUT
-• Centered search (Ctrl K), floating sidebar and player
-• Album and artist headers tinted from the cover
-• Restyled menus, notifications and dialogs
-
-COMFORT
-• Volume: one click opens a slider, the mouse wheel adjusts it (5%, 1% with Shift)
-• Mouse wheel on the player's cover to skip 5 s
-• Home: hide sections, choose their order, "Don't recommend" list
-• Sleep timer, compact mode, hide promotional banners
-
-Everything is in the Better Deezer settings (Ctrl ,).
-
-Privacy: no account, no analytics, no server. Your settings stay in your browser.
-
-Source code (MIT license): https://github.com/Gabizoc/Better-Deezer
-Also available for the Deezer Windows app.
-
-Deezer is a trademark of Deezer SA. Better Deezer is not affiliated with or endorsed by Deezer.
-```
-
-**Store icon**: `extension/icons/icon-128.png` (vector source: `store/icon.svg`).
-
-**Screenshots** (1280×800, PNG without alpha): `store/screenshots/`, in this order. Taken on the real deezer.com, logged out, with the skin injected (GIMS as the example artist): Now playing view with synced lyrics, artist page, album *Ceinture noire*, album *Subliminal* in light mode, Better Deezer settings. Spares in `store/screenshots/extra/` (Now playing in light mode, a playlist).
-
-**Small promo tile** (440×280): `store/promo-small-440x280.png`.
-
-**Marquee promo tile** (1400×560): `store/promo-marquee-1400x560.png`.
-
-**Homepage URL**: https://github.com/Gabizoc/Better-Deezer
-**Support URL**: https://github.com/Gabizoc/Better-Deezer/issues
-
-## Privacy practices tab
+## Onglet Privacy practices
 
 **Single purpose**
 
@@ -103,29 +55,28 @@ Deezer is a trademark of Deezer SA. Better Deezer is not affiliated with or endo
 Restyle and improve the Deezer web player (www.deezer.com): themes, layout, player controls and a lyrics view. It only runs on Deezer's web player.
 ```
 
-**Permission justification**
-
-The extension requests no API permission. Its only host access comes from its content scripts:
+**Permission justification** : l'extension ne demande aucune permission d'API, seulement l'accès à deezer.com par ses content scripts.
 
 ```text
-Host access to https://www.deezer.com/*: the extension is a skin for the Deezer web player. Its content scripts add the stylesheet and the scripts that restyle the page and add controls (volume, lyrics view, settings). It runs on no other site.
+Host access to https://www.deezer.com/*: the extension is a skin for the Deezer web player. Its content scripts add the stylesheet and the scripts that restyle the page and add controls (volume, lyrics view, mixes, settings). It runs on no other site. Calls to api.deezer.com, musicbrainz.org and listenbrainz.org (the last two only when the user turns ListenBrainz on) are plain CORS requests from the content script; no host permission is requested for them.
 ```
 
-**Remote code**: select **No, I am not using remote code**.
+**Remote code** : **No, I am not using remote code**.
 
 ```text
 All JavaScript is in the package. Themes downloaded from the Marketplace (raw.githubusercontent.com) or from a link are JSON data: colors, sizes, font names and CSS. They are validated before use; CSS that could load a resource or run code (url(), @import, expression(), javascript:) is rejected.
 ```
 
-**Data usage**: check
+**Data usage** : cochez seulement
 
-- **Authentication information**: to show lyrics, the extension asks auth.deezer.com for a short-lived token from the user's existing Deezer session, exactly as Deezer's own Lyrics button does. The token is kept in memory for 4 minutes, sent only to Deezer, never stored or shared.
-- **Website content**: the title, artist and duration of the current track are sent to lrclib.net to find lyrics when Deezer has none.
+- **Authentication information** : pour les paroles, l'extension demande à auth.deezer.com un jeton de courte durée issu de la session Deezer existante, comme le fait le bouton Paroles de Deezer. Gardé 4 minutes en mémoire, envoyé seulement à Deezer, jamais stocké ni partagé.
+- **Website content** : le titre, l'artiste et la durée du morceau en cours partent vers lrclib.net pour trouver des paroles quand Deezer n'en a pas. Pour le Mix Better Deezer, des noms d'artistes et de titres et des identifiants Deezer partent vers api.deezer.com (API publique de Deezer) ; seulement si l'utilisateur active ListenBrainz (coupé par défaut), des noms d'artistes et de titres, des ISRC et des identifiants MusicBrainz partent vers musicbrainz.org et listenbrainz.org (MetaBrainz). Rien qui identifie l'utilisateur.
+- **User activity** : le journal d'écoute du Mix (titres joués, passés, aimés) reste sur l'appareil (IndexedDB de deezer.com) ; il n'est ni envoyé ni partagé. À cocher par prudence, car la case couvre aussi les données gardées localement selon certaines lectures de la politique.
 
-Leave every other type unchecked. Certify the three statements (no selling, no unrelated use, no creditworthiness use).
+Laissez tout le reste décoché et certifiez les trois engagements (pas de vente, pas d'usage sans rapport, pas d'évaluation de solvabilité).
 
-**Privacy policy URL**: https://github.com/Gabizoc/Better-Deezer/blob/main/docs/privacy.md
+**Privacy policy** : https://github.com/Gabizoc/Better-Deezer/blob/main/docs/privacy.md
 
-## Distribution tab
+## Onglet Distribution
 
-Visibility: **Public**. Regions: all.
+Visibilité **Public**, toutes les régions.

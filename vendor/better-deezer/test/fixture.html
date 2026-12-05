@@ -56,6 +56,8 @@
   .slider-track input { position: absolute; inset: -6px 0; width: 100%; opacity: 0; margin: 0; }
   .css-ib { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; }
   .css-ib svg { width: 20px; height: 20px; }
+  /* Like Deezer: each home section pads its own content, so a sibling block would start further left. */
+  [data-testid="section-renderer"] { padding: 0 32px 0 40px; }
   .css-pop { position: fixed; z-index: 1500; padding: 12px; background: var(--tempo-colors-background-neutral-secondary-default); border-radius: 8px; }
 </style>
 </head>
@@ -105,12 +107,19 @@
     <div class="css-cards">
       <div role="group"><div data-testid="item_cover" class="css-cover"></div><p>Discovery</p></div>
       <div role="group"><div data-testid="item_cover" class="css-cover"></div><p>Homework</p></div>
+      <div role="group" id="card-menu"><div data-testid="item_cover" class="css-cover"></div><p><a href="/fr/album/302127">Discovery (album)</a></p><p><a href="/fr/artist/27">Daft Punk</a></p><button type="button" aria-label="Afficher le menu" aria-haspopup="dialog" aria-controls="popover-content-_r_c_">⋯</button></div>
     </div>
+    <section data-testid="context-menu-content" id="popover-content-_r_c_" tabindex="-1" role="dialog" class="css-pop" style="visibility: hidden; top: 260px; left: 420px"></section>
     <h2>Titres</h2>
     <div role="grid">
       <div role="row" class="css-row"><div role="gridcell"><span data-testid="title">One More Time</span></div></div>
       <div role="row" class="css-row"><div role="gridcell"><span data-testid="title">Aerodynamic</span></div></div>
+      <div role="row" class="css-row" id="row-menu"><div role="gridcell"><h2 data-testid="title">1. Digital Love</h2><a href="/fr/artist/27">Daft Punk</a></div><div><button type="button" aria-label="Afficher le menu" aria-haspopup="dialog" id="popover-trigger-_r_9_" aria-expanded="false" aria-controls="popover-content-_r_9_">⋯</button></div></div>
     </div>
+    <!-- Deezer keeps its track menu mounted, hidden and empty until "⋯" is clicked. -->
+    <section data-testid="context-menu-content" id="popover-content-_r_9_" tabindex="-1" role="dialog" class="css-pop" style="visibility: hidden; top: 200px; left: 400px"></section>
+    <!-- Artist pages: Deezer's action group (Mix, Add, ⋯). -->
+    <ul role="group" class="css-artist-actions" style="display: flex; gap: 8px; list-style: none; padding: 0"><li><button type="button" aria-label="Mix" data-testid="artist-play-button">Mix</button></li><li><button type="button" aria-label="Ajouter" data-testid="artist-favorite-button">+</button></li></ul>
     <div style="height: 800px"></div>
     <div data-testid="conversionBanner" class="css-promo">Passez à Premium</div>
     <div class="css-sections">
@@ -200,6 +209,20 @@
     document.body.appendChild(pop);
   });
 
+  // Track menu: "⋯" fills and shows the context menu, Escape closes it.
+  document.querySelectorAll('[aria-controls^="popover-content-_r_"]').forEach((trigger) => trigger.addEventListener("click", () => {
+    const menu = document.getElementById(trigger.getAttribute("aria-controls"));
+    menu.innerHTML = '<div><div><ul><li><button role="button"><span>Écouter juste après</span></button></li><li><button role="button"><span>Ajouter à la file d\'attente</span></button></li><li><button role="button"><span>Mix inspiré par ce titre</span></button></li></ul></div></div>';
+    menu.style.visibility = "visible";
+  }));
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    document.querySelectorAll('[data-testid="context-menu-content"]').forEach((menu) => {
+      menu.style.visibility = "hidden";
+      menu.innerHTML = "";
+    });
+  });
+
   // Helpers used by the smoke test.
   window.__openModal = () => {
     const portal = document.createElement("div");
@@ -219,8 +242,41 @@
     pop.innerHTML = '<section role="dialog" data-testid="popover-content" id="popover-content-notif" class="css-pop" style="position: static; width: 360px"><div data-popper-arrow><div data-popper-arrow-inner></div></div><div><h2>Notifications</h2><li><div role="group"><figure style="position: relative; margin: 0"><img alt="" width="48" height="48"><div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center"><button type="button" class="action-item-tempo-btn" aria-label="Play" style="width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #000"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14l11-7z"/></svg></button></div></figure><div role="cell"><h2><a href="/fr/album/1">Toupou</a></h2><p>Moha MMZ</p></div></div><p>IL Y A 11 HEURES - NOUVEAU SINGLE</p></li></div></section>';
     document.body.appendChild(pop);
   };
-  // Deezer's player object (the real one has many more methods).
-  window.dzPlayer = { getCurrentSong: () => ({ SNG_ID: "3135556", SNG_TITLE: "One More Time", DURATION: "320" }) };
+  // Deezer's player object: the methods core/42-player.js uses, with the same
+  // behavior as the real one (play() without data "loads" the ids, then plays).
+  // __player drives it from the test; __player.calls records every play().
+  (() => {
+    const catalog = (window.__fakeCatalog = {
+      3135556: { SNG_ID: "3135556", SNG_TITLE: "One More Time", ART_ID: "27", ART_NAME: "Daft Punk", ALB_ID: "302127", ALB_TITLE: "Discovery", DURATION: "320", EXPLICIT_LYRICS: "0", RANK_SNG: "934309", TRACK_TOKEN: "secret" },
+      3135553: { SNG_ID: "3135553", SNG_TITLE: "Aerodynamic", ART_ID: "27", ART_NAME: "Daft Punk", ALB_ID: "302127", ALB_TITLE: "Discovery", DURATION: "212", EXPLICIT_LYRICS: "0", RANK_SNG: "700000" },
+      1109731: { SNG_ID: "1109731", SNG_TITLE: "Lose Yourself", ART_ID: "13", ART_NAME: "Eminem", ALB_ID: "119606", ALB_TITLE: "Curtain Call", DURATION: "326", EXPLICIT_LYRICS: "1", RANK_SNG: "900000" }
+    });
+    const song = (id) => catalog[id] || { SNG_ID: String(id), SNG_TITLE: "Track " + id, ART_ID: "9" + String(id).slice(-3), ART_NAME: "Artist " + String(id).slice(-3), DURATION: "200", EXPLICIT_LYRICS: "0" };
+    const P = (window.__player = { list: [catalog[3135556]], index: 0, pos: 72, playing: false, ctx: { ID: "302127", TYPE: "album_page" }, calls: [] });
+    window.dzPlayer = {
+      getCurrentSong: () => P.list[P.index] || null,
+      getPosition: () => P.pos,
+      getDuration: () => (P.list[P.index] || {}).DURATION || 0,
+      isPlaying: () => P.playing,
+      getContext: () => P.ctx,
+      getTrackList: () => P.list,
+      getIndexSong: () => P.index,
+      getNbSongs: () => P.list.length,
+      play(o) {
+        P.calls.push(JSON.parse(JSON.stringify(o)));
+        setTimeout(() => {
+          const songs = o.id.map(song);
+          if (o.addQueue) P.list.splice(o.insertIndex ?? P.index + 1, 0, ...songs);
+          else Object.assign(P, { list: songs, index: o.index || 0, pos: 0, playing: true, ctx: o.context });
+        }, 50);
+        return Promise.resolve(false);
+      }
+    };
+    // Test helpers: move in the current track, go to the next one (like the Next button).
+    P.seek = (sec) => (P.pos = sec);
+    P.next = () => { if (P.index < P.list.length - 1) { P.index++; P.pos = 0; } };
+    P.set = (ids, ctx) => Object.assign(P, { list: ids.map(song), index: 0, pos: 0, playing: true, ctx: ctx || { ID: "1", TYPE: "playlist_page" } });
+  })();
   // Deezer's Slider (React, controlled): the value only sticks during a drag
   // (mousedown -> input -> mouseup); otherwise the next render restores it.
   (() => {

@@ -200,11 +200,13 @@ BD.feature({
     const name = (BD.q('[data-testid="topbar-profile"] img')?.getAttribute("alt") || "").trim();
     const text = name ? `${this.greeting()}, ${name}` : this.greeting();
     let greeting = old;
-    if (!greeting || greeting.nextElementSibling !== first) {
+    // Better Deezer Mix blocks (features/reco.js) may sit between the greeting and the first section.
+    const after = first.previousElementSibling?.matches(".bd-mix-home") ? first.previousElementSibling : first;
+    if (!greeting || greeting.nextElementSibling !== after) {
       old?.remove();
-      const date = new Date().toLocaleDateString(BD.lang() === "fr" ? "fr-FR" : undefined, { weekday: "long", day: "numeric", month: "long" });
+      const date = new Date().toLocaleDateString(BD.locale(), { weekday: "long", day: "numeric", month: "long" });
       greeting = BD.h("div", { class: "bd-greeting" }, BD.h("p", { class: "bd-greeting-date" }, date), BD.h("h1", { class: "bd-greeting-title" }, text));
-      first.before(greeting);
+      after.before(greeting);
     }
     const title = BD.q(".bd-greeting-title", greeting);
     if (title.textContent !== text) title.textContent = text; // the avatar (name) may load later

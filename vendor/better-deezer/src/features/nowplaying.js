@@ -77,7 +77,11 @@ BD.feature({
     if (!dock) return null;
     const title = BD.q('[data-testid="item_title"]', dock)?.textContent.trim();
     if (!title) return null;
-    const artist = BD.q('[data-testid="item_subtitle"]', dock)?.textContent.replace(/\s+/g, " ").trim() || "";
+    // Several artists are separate links with a bare "," between them (the gap is CSS):
+    // join the links, or at least put a space after each comma.
+    const sub = BD.q('[data-testid="item_subtitle"]', dock);
+    const names = sub ? [...sub.querySelectorAll("a")].map((a) => a.textContent.trim()).filter(Boolean) : [];
+    const artist = names.length > 1 ? names.join(", ") : (sub?.textContent || "").replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").trim();
     const img = BD.q('[data-testid="item_cover"] img', dock);
     const cover = img?.currentSrc || img?.src || "";
     const input = BD.anchors.progressInput();
@@ -142,30 +146,10 @@ BD.feature({
   },
 
   // ---------- Deezer's own lyrics ----------
-  /**
-   * The playing track's Deezer id, from Deezer's player object. In the page world
-   * (userscript, desktop app) it is read directly; the extension's isolated world
-   * asks extension/page-bridge.js.
-   */
-  currentSong() {
-    try {
-      const s = window.dzPlayer?.getCurrentSong?.();
-      if (s?.SNG_ID) return Promise.resolve({ id: String(s.SNG_ID), title: String(s.SNG_TITLE || ""), duration: Number(s.DURATION) || 0 });
-    } catch {
-      /* fall through to the bridge */
-    }
-    return new Promise((resolve) => {
-      const id = Math.random().toString(36).slice(2);
-      const done = (song) => {
-        clearTimeout(timer);
-        window.removeEventListener("message", onMessage);
-        resolve(song);
-      };
-      const onMessage = (e) => e.source === window && e.data?.bd === "song" && e.data.id === id && done(e.data.song);
-      const timer = setTimeout(() => done(null), 600);
-      window.addEventListener("message", onMessage);
-      window.postMessage({ bd: "song?", id }, location.origin);
-    });
+  /** The playing track's Deezer id, title and duration, from the player adapter (core/42-player.js). */
+  async currentSong() {
+    const s = await BD.dz.current();
+    return s ? { id: s.id, title: s.title, duration: s.duration } : null;
   },
 
   /**
@@ -419,6 +403,8 @@ BD.feature({
     const playBtn = proxy("play_button_", this.glyphs.play, BD.t("Lecture / pause", "Play / pause"));
     playBtn.classList.add("bd-np-play");
     const lyricsBox = BD.h("div", { class: "bd-np-lyrics", "aria-live": "off" });
+    // Shown under the controls when there are no lyrics and the view centers itself.
+    const status = BD.h("p", { class: "bd-np-status", "aria-live": "polite" });
     const lyricsList = BD.h("ol", { class: "bd-np-lines" });
     lyricsBox.append(lyricsList);
 
@@ -444,14 +430,15 @@ BD.feature({
             proxy("previous_track_button", this.glyphs.previous, BD.t("Précédent", "Previous")),
             playBtn,
             proxy("next_track_button", this.glyphs.next, BD.t("Suivant", "Next"))
-          )
+          ),
+          status
         ),
         BD.h("section", { class: "bd-np-right" }, lyricsBox, BD.h("p", { class: "bd-np-source" }))
       )
     );
     document.body.append(root);
     document.documentElement.setAttribute("data-bd-np", "open");
-    this.state = { root, bg, cover, title, artist, elapsed, total, bar, lyricsBox, lyricsList, playBtn, lines: [], current: -1, lastValue: -1, lastAt: 0, track: null };
+    this.state = { root, bg, cover, title, artist, elapsed, total, bar, lyricsBox, lyricsList, status, playBtn, lines: [], current: -1, lastValue: -1, lastAt: 0, track: null };
     if (track) this.load(track);
     else title.textContent = BD.t("Rien en lecture", "Nothing playing");
     this.syncTransport();
@@ -509,13 +496,19 @@ BD.feature({
     }
     if (this.state !== s || s.track !== track) return; // closed or track changed meanwhile
     s.lyricsBox.dataset.kind = result.kind;
+    // No lyrics: cover and controls take the center (the layout keeps its state while loading).
+    s.root.dataset.lyrics = ["none", "instrumental", "error"].includes(result.kind) ? "none" : "shown";
+    s.status.textContent = "";
     const sources = {
       "deezer-words": ["Paroles : Deezer, mot à mot", "Lyrics: Deezer, word by word"],
       "deezer-lines": ["Paroles : Deezer", "Lyrics: Deezer"],
       lrclib: ["Paroles : LRCLIB", "Lyrics: LRCLIB"]
     };
     BD.q(".bd-np-source", s.root).textContent = BD.t(...(sources[result.source] || sources.lrclib));
-    const note = (fr, en) => s.lyricsList.replaceChildren(BD.h("li", { class: "bd-np-note" }, BD.t(fr, en)));
+    const note = (fr, en) => {
+      s.lyricsList.replaceChildren(BD.h("li", { class: "bd-np-note" }, BD.t(fr, en)));
+      s.status.textContent = BD.t(fr, en);
+    };
     if (result.kind === "none") return note("Pas de paroles trouvées pour ce titre.", "No lyrics found for this track.");
     if (result.kind === "instrumental") return note("Instrumental ♪", "Instrumental ♪");
     if (result.kind === "error") return note("Paroles indisponibles (connexion à lrclib.net impossible).", "Lyrics unavailable (cannot reach lrclib.net).");

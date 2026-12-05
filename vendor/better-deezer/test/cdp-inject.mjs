@@ -38,6 +38,8 @@ const proc = spawn(
     `--remote-debugging-port=${port}`,
     `--remote-allow-origins=http://127.0.0.1:${port}`,
     `--user-data-dir=${mkdtempSync(join(tmpdir(), "bd-cdp-"))}`,
+    // Behind an HTTPS proxy (CI, sandboxes), Chromium does not read the environment by itself.
+    ...(process.env.HTTPS_PROXY ? [`--proxy-server=${process.env.HTTPS_PROXY}`] : []),
     url
   ],
   { stdio: "ignore" }

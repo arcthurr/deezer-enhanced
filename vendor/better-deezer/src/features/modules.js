@@ -424,7 +424,7 @@ BD.modulesUI = {
     const card = BD.h(
       "article",
       { class: "bd-module", "data-on": String(on) },
-      BD.h("div", { class: "bd-module-icon" }, ui.icon(f.glyph || "M12 4v16M4 12h16")),
+      BD.h("div", { class: "bd-module-icon" }, f.glyphElement ? f.glyphElement() : ui.icon(f.glyph || "M12 4v16M4 12h16")),
       BD.h(
         "div",
         { class: "bd-module-text" },
@@ -455,7 +455,7 @@ BD.modulesUI = {
           ? BD.h(
               "button",
               { type: "button", class: "bd-chip-btn", "data-variant": "stop", onclick: () => (s.stop(), paint()) },
-              BD.t(`Annuler (${s.countdown()})`, `Cancel (${s.countdown()})`)
+              BD.t("Annuler ({time})", "Cancel ({time})", { time: s.countdown() })
             )
           : null
       ];

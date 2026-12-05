@@ -179,6 +179,8 @@
         return r;
       }
     },
+    // Recommendation engine (features/reco*.js): log(), stats(), mix(), profile()...
+    reco: BD.recoApi,
     disable: (id) => BD.settings.set(id ? `feature:${id}` : "enabled", false),
     enable: (id) => BD.settings.set(id ? `feature:${id}` : "enabled", true),
     debug: (on = true) => localStorage.setItem("bd:debug", on ? "1" : "0")

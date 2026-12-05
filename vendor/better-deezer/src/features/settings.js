@@ -257,8 +257,74 @@ BD.feature({
     if (this.isOpen()) this.select?.(current);
   },
 
+  /** Language picker: Auto (Deezer's language) or one of BD.languages(). */
+  languageSelect() {
+    const current = BD.settings.get("lang", "auto");
+    const select = BD.h(
+      "select",
+      {
+        class: "bd-input bd-select",
+        "aria-label": BD.t("Langue", "Language"),
+        onchange: () => {
+          BD.settings.set("lang", select.value);
+          // Rebuild the whole panel so the tabs and title switch language too.
+          const back = this.lastFocus;
+          this.open();
+          this.lastFocus = back;
+          BD.q("#bd-settings .bd-select")?.focus();
+          this.needsReload();
+        }
+      },
+      BD.h("option", { value: "auto" }, BD.t("Auto (langue de Deezer)", "Auto (Deezer's language)")),
+      ...BD.languages().map(([code, name]) => BD.h("option", { value: code }, name))
+    );
+    select.value = current;
+    return select;
+  },
+
+  /** Typeface picker: one card per pair, previewed in its own fonts. */
+  fontPicker() {
+    const current = BD.fonts.pair().id;
+    const grid = BD.h("div", { class: "bd-font-grid", role: "radiogroup", "aria-label": BD.t("Police", "Typeface") });
+    for (const p of BD.fonts.pairs) {
+      BD.fonts.ensure(p.display);
+      BD.fonts.ensure(p.ui);
+      const name = p.display === p.ui ? p.display : `${p.display} + ${p.ui}`;
+      const card = BD.h(
+        "button",
+        {
+          type: "button",
+          role: "radio",
+          class: "bd-font-card",
+          "data-font": p.id,
+          "aria-checked": String(p.id === current),
+          "aria-label": name,
+          onclick: () => {
+            if (card.getAttribute("aria-checked") === "true") return;
+            BD.qa(".bd-font-card", grid).forEach((c) => c.setAttribute("aria-checked", String(c === card)));
+            BD.fonts.set(p.id);
+          }
+        },
+        BD.h("span", { class: "bd-font-sample", style: `font-family: ${BD.fonts.stack(p.display, "display")}` }, "Aa"),
+        BD.h("span", { class: "bd-font-name", style: `font-family: ${BD.fonts.stack(p.ui, "ui")}` }, name),
+        p.id === BD.fonts.DEFAULT ? BD.h("span", { class: "bd-font-tag" }, BD.t("Par défaut", "Default")) : null
+      );
+      grid.append(card);
+    }
+    return grid;
+  },
+
   tab_appearance() {
     return [
+      this.section(
+        BD.t("Langue", "Language"),
+        this.row(BD.t("Langue de Better Deezer", "Better Deezer language"), BD.t("Les textes de Deezer restent dans la langue de votre compte.", "Deezer's own texts stay in your account's language."), this.languageSelect())
+      ),
+      this.section(
+        BD.t("Police", "Typeface"),
+        BD.h("p", { class: "bd-set-hint bd-font-hint" }, BD.t("Titres et textes de Better Deezer et de Deezer. La police par défaut laisse un thème choisir la sienne.", "Titles and text, for Better Deezer and Deezer. The default typeface lets a theme pick its own.")),
+        this.fontPicker()
+      ),
       this.section(
         BD.t("Interface", "Interface"),
         this.featureToggle("content"),
@@ -332,7 +398,7 @@ BD.feature({
           type: "checkbox",
           role: "switch",
           class: "bd-switch",
-          "aria-label": BD.t(`Afficher ${e.label}`, `Show ${e.label}`),
+          "aria-label": BD.t("Afficher {name}", "Show {name}", { name: e.label }),
           onchange: () => {
             BD.railNav.setVisible(e.key, input.checked);
             row.dataset.hidden = String(!input.checked);
@@ -378,7 +444,7 @@ BD.feature({
         }
         list.append(row);
       }
-      return BD.h("div", { class: "bd-nav-group" }, BD.h("h4", {}, BD.railNav.groupTitle(items[0].list) || (g === 0 ? "Navigation" : BD.t(`Groupe ${g + 1}`, `Group ${g + 1}`))), list);
+      return BD.h("div", { class: "bd-nav-group" }, BD.h("h4", {}, BD.railNav.groupTitle(items[0].list) || (g === 0 ? "Navigation" : BD.t("Groupe {n}", "Group {n}", { n: g + 1 }))), list);
     });
 
     return [
@@ -462,6 +528,7 @@ BD.feature({
         BD.t("Sections de l'accueil", "Home sections"),
         this.featureToggle("home"),
         BD.h("p", { class: "bd-set-hint" }, BD.t("Masquez les carrousels qui ne vous servent pas. « Reprendre l'écoute » reste en haut.", "Hide the carousels you don't use. “Recently played” stays on top.")),
+        ...(BD.recoUI?.homeRows?.(this) || []),
         ...rows,
         hidden.size
           ? BD.h(
@@ -490,6 +557,7 @@ BD.feature({
     };
     input.addEventListener("keydown", (e) => e.key === "Enter" && add());
     return [
+      ...(BD.recoUI?.settingsSections?.(this) || []),
       this.section(
         BD.t("Ordre de l'accueil", "Home order"),
         BD.h(
@@ -528,7 +596,7 @@ BD.feature({
                 {
                   type: "button",
                   class: "bd-icon-btn",
-                  "aria-label": BD.t(`Retirer ${name}`, `Remove ${name}`),
+                  "aria-label": BD.t("Retirer {name}", "Remove {name}", { name }),
                   onclick: () => {
                     BD.settings.set("reco:blocklist", BD.settings.get("reco:blocklist", []).filter((x) => x !== name));
                     this.open("reco");
@@ -547,6 +615,8 @@ BD.feature({
     const mac = navigator.platform.startsWith("Mac");
     const mod = mac ? "⌘" : "Ctrl";
     const line = (keys, fr, en) => BD.h("li", {}, BD.h("span", { class: "bd-keys" }, keys.map((k) => BD.h("kbd", {}, k))), BD.h("span", {}, BD.t(fr, en)));
+    // Better Deezer Mix lines carry the Mix mark.
+    const mix = (li) => (BD.mixMark && li.lastChild.prepend(BD.mixMark({ size: 14 })), li);
     return [
       this.section(
         "Better Deezer",
@@ -557,6 +627,8 @@ BD.feature({
           line([mod, ","], "Réglages Better Deezer", "Better Deezer settings"),
           line(["F"], "Vue « En écoute » et paroles", "Now playing view and lyrics"),
           line(["Q"], "File d'attente", "Queue"),
+          mix(line([BD.t("Maj", "Shift"), "−"], "Mix : moins comme ça (passe le titre)", "Mix: less like this (skips the track)")),
+          mix(line([BD.t("Maj", "Shift"), "+"], "Mix : plus comme ça (5 titres proches ensuite)", "Mix: more like this (5 close tracks next)")),
           line([BD.t("Molette", "Wheel")], "Sur le volume : ±5 % · sur la pochette : ±5 s", "On volume: ±5% · on the cover: ±5 s"),
           line([BD.t("Maj", "Shift"), BD.t("Molette", "Wheel")], "Volume ±1 %", "Volume ±1%"),
           line(["Alt", BD.t("Clic", "Click")], "Sur le volume : muet", "On volume: mute")
@@ -618,7 +690,7 @@ BD.feature({
         ),
         this.row(
           BD.t("Éléments de Deezer reconnus", "Deezer elements found"),
-          broken.length ? BD.t(`Introuvables : ${broken.join(", ")}`, `Not found: ${broken.join(", ")}`) : BD.t("Tout est en place.", "Everything is in place."),
+          broken.length ? BD.t("Introuvables : {list}", "Not found: {list}", { list: broken.join(", ") }) : BD.t("Tout est en place.", "Everything is in place."),
           BD.h("span", { class: "bd-pill", "data-ok": String(!broken.length) }, broken.length ? `${broken.length} ⚠` : "OK")
         ),
         BD.h(
