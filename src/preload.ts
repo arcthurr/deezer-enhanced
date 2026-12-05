@@ -25,6 +25,7 @@ import {
   BD_OPEN_PANEL,
   BD_SET_FEATURE,
 } from './common/channels/better_deezer';
+import { SPLASH_HIDE, SPLASH_PROGRESS } from './common/channels/splash';
 import { BetterDeezerState } from './common/types/better_deezer';
 
 export const historyAPI = {
@@ -99,7 +100,21 @@ export const betterDeezerAPI = {
   openPanel: () => ipcRenderer.send(BD_OPEN_PANEL),
 };
 
+export const splashAPI = {
+  onProgress: (callback: (progress: number) => void) => {
+    ipcRenderer.removeAllListeners(SPLASH_PROGRESS);
+    ipcRenderer.on(SPLASH_PROGRESS, (_, progress: number) =>
+      callback(progress)
+    );
+  },
+  onHide: (callback: () => void) => {
+    ipcRenderer.removeAllListeners(SPLASH_HIDE);
+    ipcRenderer.on(SPLASH_HIDE, () => callback());
+  },
+};
+
 contextBridge.exposeInMainWorld('renderer', {
+  splashAPI,
   historyAPI,
   settingsAPI,
   keyboardAPI,

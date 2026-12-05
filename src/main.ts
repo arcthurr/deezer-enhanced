@@ -16,6 +16,7 @@ import { initializeThemeSwitcher } from './main/theme_switcher';
 import { createKeyboardHandles } from './main/keyboard';
 import { DEEZER_URL } from './main/utils/urls';
 import { waitForDeezerReady } from './main/ready';
+import { SPLASH_HIDE, SPLASH_PROGRESS } from './common/channels/splash';
 import { generateMenu } from './main/menu';
 import { initializeZoom, onDimensionsChange } from './main/zoom';
 import { DEFAULT_HEIGHT, DEFAULT_WIDTH } from './main/utils/size';
@@ -63,6 +64,8 @@ const isAppUrl = (url: string) =>
 
 // Dark background so the window never flashes white/black while loading.
 const BACKGROUND_COLOR = '#121216';
+
+const SPLASH_FADE_MS = 500; // keep in sync with Splash.tsx
 
 const gotTheLock = app.requestSingleInstanceLock();
 
@@ -208,7 +211,11 @@ if (!gotTheLock) {
     );
 
     view.setBackgroundColor(transparent ? '#00000000' : BACKGROUND_COLOR);
-    mainView.setBackgroundColor(transparent ? '#00000000' : BACKGROUND_COLOR);
+    // Transparent while the splash is up, so it can fade out and reveal the Deezer
+    // page behind it without a flash. Restored once the splash is gone.
+    mainView.setBackgroundColor('#00000000');
+    const restoreMainBackground = () =>
+      mainView.setBackgroundColor(transparent ? '#00000000' : BACKGROUND_COLOR);
 
     const onLayout = () => onDimensionsChange(mainWindow, mainView, view);
 
@@ -260,13 +267,27 @@ if (!gotTheLock) {
           mainWindow.contentView.addChildView(view);
           mainWindow.contentView.addChildView(mainView);
           onLayout();
-          await waitForDeezerReady(view);
+          await waitForDeezerReady(view, (progress) =>
+            // Page loading is the last 80% of the bar; the first 20% is app start.
+            mainView.webContents.send(SPLASH_PROGRESS, 0.2 + 0.8 * progress)
+          );
+          if (mainWindow.isDestroyed()) return;
+          // Let the bar reach 100%, then fade the splash out over the ready page.
+          await new Promise((resolve) => {
+            setTimeout(resolve, 350);
+          });
+          mainView.webContents.send(SPLASH_HIDE);
+          await new Promise((resolve) => {
+            setTimeout(resolve, SPLASH_FADE_MS + 50);
+          });
           if (mainWindow.isDestroyed()) return;
         }
         setLayoutState({ loggedIn: true, overlayOpen: false });
         mainView.webContents.send(LOGIN_ON_LOGIN);
         mainWindow.contentView.addChildView(view);
+        restoreMainBackground();
       } else {
+        restoreMainBackground();
         setLayoutState({ loggedIn: false });
         mainWindow.contentView.removeChildView(view);
         mainView.webContents.send(LOGIN_ON_LOGOUT);

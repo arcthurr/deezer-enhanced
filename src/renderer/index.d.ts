@@ -6,6 +6,7 @@ import {
   themesAPI,
   loginAPI,
   betterDeezerAPI,
+  splashAPI,
 } from '../preload';
 
 declare global {
@@ -18,6 +19,7 @@ declare global {
       themesAPI: typeof themesAPI;
       loginAPI: typeof loginAPI;
       betterDeezerAPI: typeof betterDeezerAPI;
+      splashAPI: typeof splashAPI;
     };
   }
 

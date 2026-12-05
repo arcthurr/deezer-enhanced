@@ -36,3 +36,9 @@
 .splash-logo {
   animation: splash-pulse 1.4s ease-in-out infinite;
 }
+
+/* While the splash is up the page must be see-through so it can fade out. */
+html.splash-active,
+html.splash-active body {
+  background: transparent !important;
+}
