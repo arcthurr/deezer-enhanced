@@ -4,6 +4,7 @@ import { useSetAtom } from 'jotai';
 import SettingsPage from './pages/SettingsPage';
 import LoginPage from './pages/LoginPage';
 import Navigation from './components/Navigation';
+import Splash from './components/Splash';
 import { currentSettingsAtom } from './states/atoms';
 import { NOTIFICATIONS_TAG } from '../common/channels/notifications';
 
@@ -96,7 +97,7 @@ function App(): React.JSX.Element {
         <Route path="settings" element={<Navigation />} />
       </Routes>
       <Routes>
-        <Route index element={null} />
+        <Route index element={<Splash />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="idle" element={null} />
         <Route path="settings" element={<SettingsPage />} />

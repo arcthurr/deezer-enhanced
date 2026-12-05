@@ -21,3 +21,18 @@
     @apply px-4;
     @apply w-max
 }
+@keyframes splash-pulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+  }
+}
+
+.splash-logo {
+  animation: splash-pulse 1.4s ease-in-out infinite;
+}
