@@ -31,7 +31,8 @@ export const waitForDeezerReady = (view: WebContentsView): Promise<void> =>
 
       let ready = false;
       try {
-        ready = (await view.webContents.executeJavaScript(READY_CHECK)) === true;
+        ready =
+          (await view.webContents.executeJavaScript(READY_CHECK)) === true;
       } catch {
         ready = false;
       }
