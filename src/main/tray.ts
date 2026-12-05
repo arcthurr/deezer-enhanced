@@ -35,6 +35,8 @@ export const initializeTray = (window: BaseWindow, view: WebContentsView) => {
   fs.access(USER_TRAY_ICON, (err) => {
     const trayIcon = err ? DEFAULT_TRAY_ICON : USER_TRAY_ICON;
     tray = new Tray(trayIcon);
+    tray.setToolTip('Deezer Enhanced');
+    tray.setTitle('Deezer Enhanced');
 
     const template = Menu.buildFromTemplate([
       {
