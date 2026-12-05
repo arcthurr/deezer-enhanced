@@ -1819,3 +1819,12 @@ html[data-bd="on"] [data-bd="home-list"] > .bd-mix-home {
 .bd-cover-title {
   text-shadow: 0 0 1px var(--bd-surface-2), 0 0 3px var(--bd-surface-2), 0 0 6px var(--bd-surface-2);
 }
+
+/* Local patch (deezer-enhanced): on generated covers the equalizer of the playing
+   tile sat over the cover's title. Top right, clear of the text. */
+.bd-tile-cover .bd-eq {
+  left: auto;
+  bottom: auto;
+  right: 10px;
+  top: 10px;
+}
