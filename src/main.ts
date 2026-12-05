@@ -15,6 +15,7 @@ import { initializePlayer } from './main/mpris';
 import { initializeThemeSwitcher } from './main/theme_switcher';
 import { createKeyboardHandles } from './main/keyboard';
 import { DEEZER_URL } from './main/utils/urls';
+import { waitForDeezerReady } from './main/ready';
 import { generateMenu } from './main/menu';
 import { initializeZoom, onDimensionsChange } from './main/zoom';
 import { DEFAULT_HEIGHT, DEFAULT_WIDTH } from './main/utils/size';
@@ -239,6 +240,8 @@ if (!gotTheLock) {
       });
     });
 
+    let firstLoadDone = false;
+
     view.webContents.on('did-finish-load', async () => {
       fs.readFile(path.join(__dirname, '../build/view.js'), (err, data) => {
         if (err === null) {
@@ -249,6 +252,17 @@ if (!gotTheLock) {
       injectBetterDeezer(view);
 
       if (await isLoggedIn(view)) {
+        if (!firstLoadDone) {
+          // Let Deezer render behind the splash (the app's own view, on top) and
+          // only reveal it once the page is really ready.
+          firstLoadDone = true;
+          setLayoutState({ loggedIn: false, overlayOpen: false });
+          mainWindow.contentView.addChildView(view);
+          mainWindow.contentView.addChildView(mainView);
+          onLayout();
+          await waitForDeezerReady(view);
+          if (mainWindow.isDestroyed()) return;
+        }
         setLayoutState({ loggedIn: true, overlayOpen: false });
         mainView.webContents.send(LOGIN_ON_LOGIN);
         mainWindow.contentView.addChildView(view);
