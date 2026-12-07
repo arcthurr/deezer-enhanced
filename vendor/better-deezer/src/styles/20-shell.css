@@ -548,13 +548,27 @@ html[data-bd="on"] [data-bd="rail"] [data-bd-nav-hidden="true"] {
    lets the desktop through. */
 
 /* Ground: the page ground is a soft glow of the accent, so translucent panels have
-   something to show even on a flat page; with a transparent window it is see-through. */
+   something to show even on a flat page; with a transparent window it is see-through.
+   Performance: the glow lives on its own fixed, composited layer rather than as a
+   `background-attachment: fixed` image on the root. A fixed root background takes
+   scrolling off the compositor thread and repaints the whole window on every scroll
+   frame; a fixed layer is painted once and only moved by the GPU. */
 html[data-bd="on"][data-bd-glass="true"] {
   background-color: var(--bd-bg) !important;
-  background-image:
+  background-image: none !important;
+}
+
+html[data-bd="on"][data-bd-glass="true"]::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  contain: strict;
+  transform: translateZ(0);
+  background:
     radial-gradient(60% 55% at 12% 0%, color-mix(in srgb, var(--bd-accent) 26%, transparent), transparent 70%),
-    radial-gradient(55% 50% at 92% 100%, color-mix(in srgb, var(--bd-accent) 18%, transparent), transparent 70%) !important;
-  background-attachment: fixed !important;
+    radial-gradient(55% 50% at 92% 100%, color-mix(in srgb, var(--bd-accent) 18%, transparent), transparent 70%);
 }
 
 html[data-bd="on"][data-bd-glass="true"][data-bd-seethrough="true"] {
@@ -576,9 +590,21 @@ html[data-bd="on"][data-bd-glass="true"] :is(.naboo, [data-bd="page"], #page_con
   background: transparent !important;
 }
 
-/* Blurred panels. */
-html[data-bd="on"][data-bd-glass="true"] :is([data-bd="dock"], [data-bd="rail"], [data-bd="signup-banner"], [data-bd="modal"], [data-bd="popover"], [data-bd="search-popover"], [data-bd="account-menu"], [data-bd="context-menu"], [data-bd="notifications"], [data-bd="menu"]),
-html[data-bd-glass="true"] :is(.bd-settings-panel, .bd-welcome, .bd-app-toast) {
+/* Panels. Every backdrop blur is re-rendered on each frame in which anything under or
+   inside it changes (scrolling, the progress bar, hover), so only panels that have moving
+   content behind them get one:
+   - the rail sits on the ground with nothing scrolling under it: blurring a smooth glow
+     looks the same as not blurring it, so it only gets the see-through surface;
+   - the settings panel sits on its scrim, which already blurs the page (below), so a
+     second blur on top of it would double the cost for no visible change. */
+html[data-bd="on"][data-bd-glass="true"] [data-bd="rail"],
+html[data-bd-glass="true"] .bd-settings-panel {
+  background: var(--bd-surface-1) !important;
+}
+
+/* Blurred panels: page content moves behind these. */
+html[data-bd="on"][data-bd-glass="true"] :is([data-bd="dock"], [data-bd="signup-banner"], [data-bd="modal"], [data-bd="popover"], [data-bd="search-popover"], [data-bd="account-menu"], [data-bd="context-menu"], [data-bd="notifications"], [data-bd="menu"]),
+html[data-bd-glass="true"] :is(.bd-welcome, .bd-app-toast) {
   background: var(--bd-surface-1) !important;
   -webkit-backdrop-filter: blur(var(--bd-glass-blur, 22px));
   backdrop-filter: blur(var(--bd-glass-blur, 22px));
@@ -594,14 +620,27 @@ html[data-bd="on"][data-bd-glass="true"] [data-bd="rail"] [data-bd-role="rail-st
   background-color: transparent !important;
 }
 
-/* Full screen "Now playing" view and the settings backdrop. */
+/* Full screen "Now playing" view. It covers the whole window and redraws every frame
+   (progress, scrolling lyrics), so a backdrop blur on it meant a full-window blur per
+   frame. Instead, the page behind fades out as the view fades in and is then hidden:
+   what shows through is the ground (the glow, or the desktop with a see-through
+   window), which needs no blur, and the hidden page costs nothing to draw. */
 html[data-bd-glass="true"] #bd-np {
   background: var(--bd-win-bg, var(--bd-bg));
-  -webkit-backdrop-filter: blur(var(--bd-glass-blur, 22px));
-  backdrop-filter: blur(var(--bd-glass-blur, 22px));
 }
 
+html[data-bd-glass="true"] body > :not([id^="bd-"]):not([class^="bd-"]) {
+  transition: opacity 200ms var(--bd-ease), visibility 0s;
+}
+
+html[data-bd-glass="true"][data-bd-np="open"] body > :not([id^="bd-"]):not([class^="bd-"]) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: opacity var(--bd-t-layout) var(--bd-ease), visibility 0s linear var(--bd-t-layout);
+}
+
+/* Settings backdrop: the one blur behind the settings panel (the panel has none). */
 html[data-bd-glass="true"] .bd-settings-scrim {
-  -webkit-backdrop-filter: blur(calc(var(--bd-glass-blur, 22px) / 2));
-  backdrop-filter: blur(calc(var(--bd-glass-blur, 22px) / 2));
+  -webkit-backdrop-filter: blur(var(--bd-glass-blur, 22px));
+  backdrop-filter: blur(var(--bd-glass-blur, 22px));
 }
