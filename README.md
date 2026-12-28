@@ -90,6 +90,7 @@ npm run lint
 - **"install scripts blocked" warnings**: npm 12 blocks install scripts unless listed in `allowScripts` in `package.json`. Electron, esbuild, Tailwind's engine and the forge makers are allowed; the native `bufferutil`, `utf-8-validate` and `register-scheme` are denied on purpose because electron-forge rebuilds native modules itself.
 - **"Electron failed to install correctly"**: remove `node_modules/electron` and `~/.cache/electron`, switch to Node 22 (`fnm use 22`) and run `npm ci` again.
 - **Better Deezer does not show up**: check that `assets/better-deezer.user.js` exists (`npm run bd:build`) and that Settings › Advanced › Enable Better Deezer is on.
+- **Window is empty or fully see-through**: the app restarts itself without GPU and transparency when it notices. To force that, start it with `--disable-gpu-fallback`.
 - **See-through window is black**: your session has no compositor, or the window was not restarted after enabling it.
 
 ## Credits

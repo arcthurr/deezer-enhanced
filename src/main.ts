@@ -32,6 +32,12 @@ import {
   initializeBetterDeezer,
   injectBetterDeezer,
 } from './main/better_deezer';
+import {
+  initializeGpuFallback,
+  isSafeMode,
+  recoverFromCrashes,
+  watchForBlankWindow,
+} from './main/recovery';
 
 const USER_AGENT =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
@@ -87,25 +93,7 @@ if (!gotTheLock) {
     'disable-features',
     'AudioServiceOutOfProcess,MediaSessionService,CalculateNativeWinOcclusion'
   );
-  // Smoother rendering: rasterize on the GPU. The GPU
-  // fallback below still turns everything off if the driver misbehaves.
-  app.commandLine.appendSwitch('enable-gpu-rasterization');
-
-  // If the GPU process keeps crashing (black screen), relaunch once without GPU.
-  const GPU_FALLBACK_FLAG = '--disable-gpu-fallback';
-  if (process.argv.includes(GPU_FALLBACK_FLAG)) {
-    app.disableHardwareAcceleration();
-  }
-  app.on('child-process-gone', (_event, details) => {
-    if (
-      details.type === 'GPU' &&
-      details.reason !== 'clean-exit' &&
-      !process.argv.includes(GPU_FALLBACK_FLAG)
-    ) {
-      app.relaunch({ args: process.argv.slice(1).concat(GPU_FALLBACK_FLAG) });
-      app.exit(0);
-    }
-  });
+  initializeGpuFallback();
 
   const createWindow = () => {
     session.defaultSession.setUserAgent(USER_AGENT);
@@ -134,7 +122,7 @@ if (!gotTheLock) {
     );
 
     // Better Deezer's see-through mode: the window has to be created transparent.
-    const transparent = wantsTransparentWindow();
+    const transparent = wantsTransparentWindow() && !isSafeMode();
 
     const mainWindow = new BaseWindow({
       width: DEFAULT_WIDTH,
@@ -309,6 +297,10 @@ if (!gotTheLock) {
     );
 
     mainWindow.contentView.addChildView(mainView);
+
+    recoverFromCrashes(mainView);
+    recoverFromCrashes(view);
+    if (transparent) watchForBlankWindow(mainWindow);
 
     mainWindow.on('resize', () =>
       onDimensionsChange(mainWindow, mainView, view)
