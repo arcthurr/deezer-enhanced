@@ -95,7 +95,7 @@ html[data-bd="on"] .bd-sound-chip {
   cursor: pointer;
 }
 
-html[data-bd="on"] .bd-sound-chip:enabled:hover {
+html[data-bd="on"] .bd-sound-chip:enabled:not([aria-pressed="true"]):hover {
   background: var(--bd-surface-3);
   color: var(--bd-text);
 }
