@@ -5,6 +5,8 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et les n
 ## [Non publié]
 
 ### Ajouté
+- **Égaliseur et bass boost** (application Deezer Enhanced) : un bouton à côté des réglages ouvre un égaliseur 10 bandes avec les préréglages d'Android et un bass boost réglable, chacun avec son interrupteur. Le bass boost vient de [BLOWOUT](https://github.com/sucaline/blowout) (GPL-3.0).
+- Coins plus arrondis partout (jetons `--bd-r-*`).
 - Mix en un clic : la carte mène par un gros bouton lecture, les mix sont préparés à l'avance et partent aussitôt ; un seul carrousel *Vos mix Better Deezer* avec filtres ; la tuile en cours montre un égaliseur et met en pause d'un clic ; « En lecture : … · 14/20 » sur la carte, *Arrêter après ce lot*, *Reprendre votre mix* après un rechargement.
 - Dans la barre de lecture, *Moins comme ça* / *Plus comme ça* pour les titres de mix (`Maj −` / `Maj +`), et « Pourquoi ce titre ? » au survol du titre.
 - « Mix Better Deezer depuis cet album / cette playlist » dans les menus des cartes ; premiers pas avec les artistes du top Deezer à toucher.

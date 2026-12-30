@@ -6,7 +6,7 @@
   "bugs": {
     "url": "https://github.com/duzda/deezer-enhanced/issues"
   },
-  "license": "MIT",
+  "license": "MIT AND GPL-3.0-or-later",
   "engines": {
     "node": ">=22 <25"
   },

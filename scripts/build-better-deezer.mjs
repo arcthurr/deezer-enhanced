@@ -30,4 +30,9 @@ execFileSync(process.execPath, [join(vendor, 'scripts', 'build.mjs')], {
 
 mkdirSync(dirname(target), { recursive: true });
 copyFileSync(built, target);
+// The payload contains GPL code (src/core/43-audio.js): its licence ships with the app.
+copyFileSync(
+  join(vendor, 'LICENSES', 'GPL-3.0.txt'),
+  join(root, 'assets', 'GPL-3.0.txt')
+);
 console.log(`[better-deezer] payload -> ${target}`);

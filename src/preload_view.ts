@@ -39,6 +39,7 @@ import {
   THEMES_SET_STYLE,
 } from './common/channels/themes';
 import { ZOOM_SET } from './common/channels/zoom';
+import { installMediaTap } from './view/media_tap';
 
 export const settingsAPI = {
   getSettings: (): Promise<Settings> => ipcRenderer.invoke(SETTINGS_GET),
@@ -143,3 +144,6 @@ contextBridge.exposeInMainWorld('view', {
   themesAPI,
   zoomAPI,
 });
+
+// Before Deezer's own scripts run, so none of its players is missed.
+contextBridge.executeInMainWorld({ func: installMediaTap });

@@ -83,11 +83,11 @@ html[data-bd-theme="light"] {
   /* Accent text that stays readable on light pills (toasts) in both themes */
   --bd-accent-text-on-light: #7a14d6;
 
-  --bd-r-chip: 6px;
-  --bd-r-cover: 10px;
-  --bd-r-card: 14px;
-  --bd-r-menu: 16px;
-  --bd-r-dock: 22px;
+  --bd-r-chip: 10px;
+  --bd-r-cover: 16px;
+  --bd-r-card: 22px;
+  --bd-r-menu: 24px;
+  --bd-r-dock: 30px;
   --bd-r-pill: 999px;
 
   /* Spacing (4px grid) */

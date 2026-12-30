@@ -10,6 +10,7 @@ An unofficial desktop app for [Deezer](https://www.deezer.com) with [Better Deez
 - **Player bar**: full width, or a compact centered pill (Settings › Player bar).
 - **Themes**: built-in and community themes, a Marketplace, a theme editor, light / dark / auto.
 - **Translucent mode**: panels, cards, menus and dialogs turn see-through with a background blur, in three strengths. Optionally a **see-through window** that shows your desktop (needs a compositor and a restart).
+- **Equalizer and bass boost**: the sliders button next to the settings wrench opens a 10-band equalizer (Android's presets, pre-amp) and a bass boost (presets, bass, reach, loudness, clipping, output volume). Each has its own on / off switch, and both are off by default.
 - **Synced lyrics**, a full-screen "Now playing" view, sleep timer, smooth transitions, accent color from the cover, compact mode.
 - **One settings panel** (the wrench in the top bar, or `Ctrl` + `,`): the app's own settings (tray, close / start in tray, notifications, Discord Rich Presence, non-linear volume curve, Better Deezer on / off, reset) sit next to all of Better Deezer's tabs.
 - **Desktop integration** from the original app: tray, MPRIS media controls, Discord Rich Presence, volume scrolling, zoom.
@@ -75,7 +76,7 @@ Removes every trace: the app, launcher entry, icon, settings, login and cache (i
 
 - Electron + Vite + TypeScript. `src/main` is the main process, `src/view` runs inside the Deezer page, `src/renderer` is the small React UI used for login and the legacy layout.
 - Better Deezer's source lives as plain files in `vendor/better-deezer/` (no submodule, licence kept). It is built into `assets/better-deezer.user.js` and injected into Deezer on every page load.
-- This fork adds to the vendored code: the desktop top bar (`features/desktop-bar.js`), the app settings tabs (`features/app-settings.js`), the app bridge (`core/40-app.js`), the Player bar tab and the extended translucent mode. `npm run bd:update` replaces `vendor/better-deezer/`, so these changes must be re-applied (or merged) after an update.
+- This fork adds to the vendored code: the desktop top bar (`features/desktop-bar.js`), the app settings tabs (`features/app-settings.js`), the app bridge (`core/40-app.js`), the equalizer (`features/equalizer.js`, `core/43-audio.js`), the Player bar tab and the extended translucent mode. `npm run bd:update` replaces `vendor/better-deezer/`, so these changes must be re-applied (or merged) after an update.
 
 ```
 npm run bd:build            # rebuild the Better Deezer payload
@@ -97,8 +98,16 @@ npm run lint
 
 - [duzda/deezer-enhanced](https://github.com/duzda/deezer-enhanced): the original app this is a fork of (tray, MPRIS, Discord presence).
 - [Gabizoc/Better-Deezer](https://github.com/Gabizoc/Better-Deezer) (MIT): themes, Marketplace, lyrics, floating player and the panel this project's settings build on.
+- [sucaline/blowout](https://github.com/sucaline/blowout) (GPL-3.0): the bass boost, its presets and the way Deezer's audio is routed through it.
 - The Deezer web player and its designers. Deezer is a trademark of its owner; this project is not affiliated with or endorsed by Deezer.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Better Deezer's own MIT licence is kept in `vendor/better-deezer/LICENSE`.
+MIT, see [LICENSE](LICENSE), with one exception. Better Deezer's own MIT licence is kept in `vendor/better-deezer/LICENSE`.
+
+**The bass boost / audio engine is not MIT.** These files are taken from [BLOWOUT](https://github.com/sucaline/blowout) by sucaline and stay under its licence, the **GNU GPL v3.0 or later** ([full text](vendor/better-deezer/LICENSES/GPL-3.0.txt)):
+
+- `vendor/better-deezer/src/core/43-audio.js`
+- `src/view/media_tap.ts`
+
+Because the built app contains them, a built app you share (AppImage, package...) has to follow the GPL v3 as a whole, source code included. The other source files remain usable on their own under MIT.

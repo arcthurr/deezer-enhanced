@@ -109,7 +109,7 @@
   height: 40px;
   padding: 0 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--bd-r-pill);
   background: transparent;
   color: var(--bd-text-2);
   font: 500 14px/1 var(--bd-font-ui);
@@ -319,7 +319,7 @@
   height: 40px;
   padding: 0 14px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--bd-r-cover);
   background: var(--bd-surface-2);
   color: var(--bd-text);
   font: 500 14px/1 var(--bd-font-ui);
@@ -485,7 +485,7 @@
 .bd-theme-message {
   margin: 12px 0 0;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: var(--bd-r-cover);
   background: var(--bd-surface-2);
   color: var(--bd-text-2);
   font-size: 13px;
@@ -705,7 +705,7 @@ html[data-bd-font-switch]::view-transition-new(root) {
 .bd-theme-preview {
   position: relative;
   height: 96px;
-  border-radius: 10px;
+  border-radius: var(--bd-r-cover);
   background: var(--p-bg);
   box-shadow: inset 0 0 0 1px var(--p-line);
   overflow: hidden;
@@ -713,7 +713,7 @@ html[data-bd-font-switch]::view-transition-new(root) {
 
 .bd-theme-preview span {
   position: absolute;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .bd-theme-preview .p-rail {
@@ -721,7 +721,7 @@ html[data-bd-font-switch]::view-transition-new(root) {
   top: 6px;
   bottom: 6px;
   width: 16px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--p-s1);
 }
 
@@ -758,7 +758,7 @@ html[data-bd-font-switch]::view-transition-new(root) {
   right: 6px;
   bottom: 6px;
   height: 20px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--p-s1);
 }
 
@@ -785,7 +785,7 @@ html[data-bd-font-switch]::view-transition-new(root) {
   align-items: center;
   gap: 10px;
   padding: 6px;
-  border-radius: 12px;
+  border-radius: var(--bd-r-cover);
   background: var(--bd-surface-2);
   cursor: pointer;
 }
@@ -796,7 +796,7 @@ html[data-bd-font-switch]::view-transition-new(root) {
   height: 36px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: 12px;
   background: none;
   cursor: pointer;
 }
@@ -807,7 +807,7 @@ html[data-bd-font-switch]::view-transition-new(root) {
 
 .bd-color input::-webkit-color-swatch {
   border: 1px solid var(--bd-line-strong);
-  border-radius: 10px;
+  border-radius: 12px;
 }
 
 .bd-color span {
@@ -900,7 +900,7 @@ html[data-bd-font-switch]::view-transition-new(root) {
   gap: 10px;
   min-height: 48px;
   padding: 0 10px 0 6px;
-  border-radius: 12px;
+  border-radius: var(--bd-r-cover);
   background: transparent;
   outline: none;
   transition: background-color var(--bd-t-fast) var(--bd-ease), opacity var(--bd-t-fast) var(--bd-ease), box-shadow var(--bd-t-fast) var(--bd-ease);
@@ -946,7 +946,7 @@ html[data-bd-font-switch]::view-transition-new(root) {
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--bd-surface-1);
   color: var(--bd-text);
   transition: color var(--bd-t-fast) var(--bd-ease), background-color var(--bd-t-fast) var(--bd-ease);

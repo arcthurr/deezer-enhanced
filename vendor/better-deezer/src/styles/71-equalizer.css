@@ -1,0 +1,199 @@
+/*
+ * Equalizer and bass boost menu (features/equalizer.js), under its top bar button.
+ */
+html[data-bd="on"] .bd-app-btn[data-bd-app="equalizer"][data-active="true"] {
+  color: var(--bd-accent-text);
+}
+
+.bd-sound {
+  position: fixed;
+  z-index: 2147483000;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 24px));
+  overflow-y: auto;
+  border: 1px solid var(--bd-line);
+  border-radius: var(--bd-r-dock);
+  background: var(--bd-surface-1);
+  box-shadow: var(--bd-shadow-pop);
+  color: var(--bd-text);
+  font: 400 14px/1.45 var(--bd-font-ui);
+  animation: bd-pop var(--bd-t-base) var(--bd-ease) both;
+}
+
+.bd-sound:focus {
+  outline: none;
+}
+
+html[data-bd-glass="true"] .bd-sound {
+  -webkit-backdrop-filter: blur(var(--bd-glass-blur, 22px));
+  backdrop-filter: blur(var(--bd-glass-blur, 22px));
+}
+
+.bd-sound-section {
+  display: grid;
+  gap: var(--bd-s-4);
+  padding: 20px;
+}
+
+.bd-sound-section + .bd-sound-section {
+  border-top: 1px solid var(--bd-line);
+}
+
+.bd-sound-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--bd-s-4);
+}
+
+.bd-sound h3 {
+  margin: 0;
+  font: 700 17px/1.2 var(--bd-font-display);
+  letter-spacing: -0.01em;
+}
+
+.bd-sound p {
+  margin: 0;
+}
+
+.bd-sound a {
+  color: var(--bd-accent-text);
+}
+
+.bd-sound-body {
+  display: grid;
+  gap: var(--bd-s-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  transition: opacity var(--bd-t-fast) var(--bd-ease);
+}
+
+.bd-sound-body[hidden] {
+  display: none;
+}
+
+.bd-sound-body:disabled {
+  opacity: 0.4;
+}
+
+.bd-sound-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html[data-bd="on"] .bd-sound-chip {
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--bd-r-pill);
+  background: var(--bd-surface-2);
+  color: var(--bd-text-2);
+  font: 600 12px/1 var(--bd-font-ui);
+  cursor: pointer;
+}
+
+html[data-bd="on"] .bd-sound-chip:enabled:hover {
+  background: var(--bd-surface-3);
+  color: var(--bd-text);
+}
+
+html[data-bd="on"] .bd-sound-chip[aria-pressed="true"] {
+  background: var(--bd-accent);
+  color: var(--bd-on-accent);
+}
+
+.bd-sound :is(button, input, a):focus-visible {
+  outline: 2px solid var(--bd-accent-text);
+  outline-offset: 2px;
+}
+
+.bd-sound :disabled {
+  cursor: default !important;
+}
+
+/* Bands: vertical sliders, value on top, frequency below */
+.bd-sound-bands {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+}
+
+.bd-sound-band {
+  display: grid;
+  justify-items: center;
+  gap: var(--bd-s-2);
+}
+
+.bd-sound-band .bd-sound-value {
+  order: -1;
+}
+
+.bd-sound-row {
+  display: grid;
+  grid-template-columns: 112px 1fr 56px;
+  align-items: center;
+  gap: var(--bd-s-3);
+}
+
+.bd-sound-row > .bd-sound-chips {
+  grid-column: 2 / -1;
+}
+
+.bd-sound-name {
+  color: var(--bd-text-2);
+  font-weight: 500;
+}
+
+.bd-sound-value {
+  color: var(--bd-text);
+  font: 600 12px/1 var(--bd-font-ui);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bd-sound-band .bd-sound-name {
+  order: 1;
+  color: var(--bd-text-3);
+  font: 500 11px/1 var(--bd-font-ui);
+}
+
+.bd-sound-band .bd-sound-value {
+  font-size: 11px;
+  text-align: center;
+}
+
+/* The 6px track is drawn as a background so it can fill from the middle (--from, --to). */
+.bd-sound-range {
+  --dir: to right;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: linear-gradient(var(--dir), var(--bd-surface-4) var(--from), var(--bd-accent) var(--from), var(--bd-accent) var(--to), var(--bd-surface-4) var(--to)) center / 100% 6px no-repeat;
+  border-radius: var(--bd-r-pill);
+  cursor: pointer;
+}
+
+.bd-sound-band .bd-sound-range {
+  --dir: to top;
+  width: 20px;
+  height: 140px;
+  writing-mode: vertical-lr;
+  direction: rtl;
+  background-size: 6px 100%;
+}
+
+.bd-sound-range::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--bd-text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}

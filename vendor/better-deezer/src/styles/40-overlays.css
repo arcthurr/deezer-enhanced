@@ -20,7 +20,7 @@ html[data-bd="on"] :is([data-bd="popover"], [data-bd="search-popover"], [data-bd
 /* Rows and text buttons of Deezer's panels. Not our own components (.bd-*), which
    have their own hover, nor the round play buttons on covers (.action-item-tempo-btn). */
 html[data-bd="on"] :is([data-bd="popover"], [data-bd="search-popover"], [data-bd="account-menu"], [data-bd="context-menu"], [data-bd="notifications"], [data-bd="menu"]) :is(a, button, [role="button"], [role="menuitem"]):not([class*="bd-"], .action-item-tempo-btn) {
-  border-radius: 12px !important;
+  border-radius: var(--bd-r-cover) !important;
 }
 
 html[data-bd="on"] :is([data-bd="popover"], [data-bd="search-popover"], [data-bd="account-menu"], [data-bd="context-menu"], [data-bd="notifications"], [data-bd="menu"]) :is(a, button, [role="button"], [role="menuitem"]):not([class*="bd-"], .action-item-tempo-btn):is(:hover, :focus-visible) {
@@ -282,7 +282,7 @@ html[data-bd="on"] [data-bd="menu"] {
 }
 
 html[data-bd="on"] [role="menuitem"] {
-  border-radius: 10px !important;
+  border-radius: var(--bd-r-cover) !important;
 }
 
 html[data-bd="on"] [role="menuitem"]:is(:hover, :focus) {
@@ -324,7 +324,7 @@ html[data-bd="on"] [data-bd="modal"] .chakra-modal__footer {
 }
 
 html[data-bd="on"] [data-bd="modal"] :is(input, textarea) {
-  border-radius: 12px !important;
+  border-radius: var(--bd-r-cover) !important;
 }
 
 html[data-bd="on"] [data-bd="modal"] :is(input, textarea):focus {

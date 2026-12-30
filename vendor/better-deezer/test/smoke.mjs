@@ -265,7 +265,7 @@ check("an all-hidden Library block hides its title too", await $eval(() => docum
 
 // ---------- 4. Player bar ----------
 const css = (sel, prop) => $eval(([s, p]) => { const el = document.querySelector(s); return el ? getComputedStyle(el)[p] : null; }, [sel, prop]);
-check("dock floats with rounded corners", (await css('[data-bd="dock"]', "borderRadius")) === "22px" && (await css('[data-bd="dock"]', "bottom")) === "12px");
+check("dock floats with rounded corners", (await css('[data-bd="dock"]', "borderRadius")) === "30px" && (await css('[data-bd="dock"]', "bottom")) === "12px");
 check("play button is a round accent disc", (await css('[data-bd-role="play"]', "backgroundColor")) === "rgb(162, 56, 255)" && (await css('[data-bd-role="play"]', "borderRadius")) !== "0px", await css('[data-bd-role="play"]', "backgroundColor"));
 await page.click('[data-bd-role="like"]');
 await page.waitForTimeout(100);
@@ -357,7 +357,7 @@ await $eval(() => document.getElementById("native-tip").remove());
 await $eval(() => { __betterDeezer.disable("tooltips"); __betterDeezer.disable("native-tips"); });
 await page.click('[data-testid="topbar-profile"]');
 await page.waitForTimeout(150);
-check("profile menu tagged and rounded 22", (await css('[data-bd="account-menu"]', "borderRadius")) === "22px");
+check("profile menu tagged and rounded 30", (await css('[data-bd="account-menu"]', "borderRadius")) === "30px");
 check("theme switch + settings entry injected in the profile menu", await $eval(() => !!document.querySelector('.bd-account .bd-seg[data-value="light"]') && !!document.querySelector(".bd-account-link")));
 await page.click('.bd-account .bd-seg[data-value="light"]');
 check("theme switch in the profile menu works", (await $eval(() => document.documentElement.dataset.bdTheme)) === "light");
@@ -367,7 +367,7 @@ await shot("5-account-dark");
 await $eval(() => document.querySelector(".chakra-popover__popper")?.remove());
 await $eval(() => __openModal());
 await page.waitForTimeout(400);
-check("modal: r=22 surface-1", (await css('[data-bd="modal"]', "borderRadius")) === "22px" && (await css('[data-bd="modal"]', "backgroundColor")) === "rgb(20, 19, 22)");
+check("modal: r=30 surface-1", (await css('[data-bd="modal"]', "borderRadius")) === "30px" && (await css('[data-bd="modal"]', "backgroundColor")) === "rgb(20, 19, 22)");
 check("modal scrim: #050405 at 80%", (await css('[data-bd="scrim"]', "backgroundColor")) === "rgba(5, 4, 5, 0.8)");
 check("modal primary button is solid text color", (await css('[data-bd="modal"] [data-bd-role="primary"]', "backgroundColor")) === "rgb(244, 242, 246)", JSON.stringify(await $eval(() => [...document.querySelectorAll("[data-bd=modal] button")].map((b) => b.dataset.testid + ":" + b.dataset.bdRole + ":" + getComputedStyle(b).backgroundColor))));
 await shot("5-modal");
@@ -377,7 +377,7 @@ await page.waitForTimeout(150);
 check("toast is a light pill", (await css('[data-bd="toast"] > *', "backgroundColor")) === "rgb(244, 242, 246)");
 await $eval(() => __openNotifications());
 await page.waitForTimeout(150);
-check("notifications panel tagged", (await css('[data-bd="notifications"]', "borderRadius")) === "22px");
+check("notifications panel tagged", (await css('[data-bd="notifications"]', "borderRadius")) === "30px");
 await page.click('.bd-notif-filters [data-value="social"]');
 check("notification filter hides releases", (await css('[data-bd="notifications"] li[data-bd-kind="release"]', "display")) === "none");
 await page.click('.bd-notif-filters [data-value="all"]');

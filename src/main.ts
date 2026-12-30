@@ -98,11 +98,15 @@ if (!gotTheLock) {
   const createWindow = () => {
     session.defaultSession.setUserAgent(USER_AGENT);
 
-    // Only the Deezer API needs the CORS header; other origins keep their own policy.
+    // Only the Deezer API needs the CORS header, and the audio files on Deezer's CDN
+    // (src/view/media_tap.ts); other origins keep their own policy.
     session.defaultSession.webRequest.onHeadersReceived(
-      { urls: ['https://api.deezer.com/*'] },
+      { urls: ['https://api.deezer.com/*', 'https://*.dzcdn.net/*'] },
       (details, callback) => {
-        if (
+        const isApi = details.url.startsWith('https://api.deezer.com/');
+        if (!isApi && details.resourceType !== 'media') {
+          callback({});
+        } else if (
           details.responseHeaders === undefined ||
           (details.responseHeaders['Access-Control-Allow-Origin'] ===
             undefined &&

@@ -3,4 +3,5 @@ Ref: default branch
 Commit: 20466d2e45015ecbc1dde1ea9979a361a230b425
 Last upstream commit: 2026-12-05 Mix page header: the same card as our album header
 Local patches (single top bar, translucent window, performance) are kept; merged 3-way from upstream commit 2e4ac1e.
-License: MIT (see LICENSE)
+License: MIT (see LICENSE), except src/core/43-audio.js, a local addition taken from
+https://github.com/sucaline/blowout: GPL-3.0-or-later (see LICENSES/GPL-3.0.txt)

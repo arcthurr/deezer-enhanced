@@ -475,7 +475,7 @@ html[data-bd="on"] [data-bd="page"] {
     left: var(--bd-gap) !important;
     height: 72px !important;
     min-height: 72px !important;
-    border-radius: 18px !important;
+    border-radius: 26px !important;
   }
 }
 
